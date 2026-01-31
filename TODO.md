@@ -1,9 +1,14 @@
 # ToDo 
 
+# Requirements
+- new features should be implemented in a new package in order not to interfere with the existing codebase
+- new features should be covered with tests
+- code should follow best practices and idiomatic coding standards
+
 ## Spring Data JPA
 
 * ✅ basic crud-repository 
-* custom query
+* ✅ custom query (magic methods, jpql, native query)
 * pagination and sorting
 * auditing
 * specifications
@@ -38,3 +43,5 @@
 * working with stored procedures
 * handling large objects (LOBs)
 * integration with spring boot
+
+# 
