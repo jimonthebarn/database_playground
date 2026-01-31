@@ -12,6 +12,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -136,21 +137,25 @@ class CustomerRepositoryTest {
 
     @Test
     @DisplayName("Should update customer")
-    void shouldUpdateCustomer() {
+    void shouldUpdateCustomer() throws InterruptedException {
         // Given
-        Customer savedCustomer = customerRepository.save(testCustomer);
+        Customer savedCustomer = customerRepository.saveAndFlush(testCustomer);
         Long customerId = savedCustomer.getId();
+        LocalDateTime createdAt = savedCustomer.getCreatedAt();
+
+        // Wait a bit to ensure updatedAt will be different
+        Thread.sleep(100);
 
         // When
         savedCustomer.setFirstname("Maximilian");
         savedCustomer.setEmail("maximilian.mustermann@example.com");
-        Customer updatedCustomer = customerRepository.save(savedCustomer);
+        Customer updatedCustomer = customerRepository.saveAndFlush(savedCustomer);
 
         // Then
         assertThat(updatedCustomer.getId()).isEqualTo(customerId);
         assertThat(updatedCustomer.getFirstname()).isEqualTo("Maximilian");
         assertThat(updatedCustomer.getEmail()).isEqualTo("maximilian.mustermann@example.com");
-        assertThat(updatedCustomer.getUpdatedAt()).isAfter(updatedCustomer.getCreatedAt());
+        assertThat(updatedCustomer.getUpdatedAt()).isAfter(createdAt);
     }
 
     @Test
