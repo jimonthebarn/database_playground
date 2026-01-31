@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="003-create-book-table" author="system">
+        <createTable tableName="book">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="isbn" type="VARCHAR(50)"/>
+            <column name="publication_year" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="publisher" type="VARCHAR(100)"/>
+            <column name="page_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="genre" type="VARCHAR(50)"/>
+            <column name="rating" type="DOUBLE PRECISION">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_book_author" tableName="book">
+            <column name="author"/>
+        </createIndex>
+
+        <createIndex indexName="idx_book_genre" tableName="book">
+            <column name="genre"/>
+        </createIndex>
+
+        <createIndex indexName="idx_book_publication_year" tableName="book">
+            <column name="publication_year"/>
+        </createIndex>
+
+        <createIndex indexName="idx_book_rating" tableName="book">
+            <column name="rating"/>
+        </createIndex>
+
+        <createIndex indexName="idx_book_title" tableName="book">
+            <column name="title"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

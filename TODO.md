@@ -9,7 +9,7 @@
 
 * ✅ basic crud-repository 
 * ✅ custom query (magic methods, jpql, native query)
-* pagination and sorting
+* ✅ pagination and sorting
 * auditing
 * specifications
 * projections
