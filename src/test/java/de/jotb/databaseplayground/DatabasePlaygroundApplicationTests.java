@@ -1,4 +1,4 @@
-package de.jotb.kotlin.databaseplayground;
+package de.jotb.databaseplayground;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,4 +1,4 @@
-package de.jotb.kotlin.databaseplayground.jpa.basic_repository;
+package de.jotb.databaseplayground.jpa.basic_repository;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;

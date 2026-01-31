@@ -1,4 +1,4 @@
-package de.jotb.kotlin.databaseplayground;
+package de.jotb.databaseplayground;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
