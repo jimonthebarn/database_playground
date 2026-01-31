@@ -16,7 +16,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 @Testcontainers
@@ -63,14 +65,17 @@ class CustomerRepositoryTest {
         Customer savedCustomer = customerRepository.save(testCustomer);
 
         // Then
-        assertThat(savedCustomer).isNotNull();
-        assertThat(savedCustomer.getId()).isNotNull();
-        assertThat(savedCustomer.getFirstname()).isEqualTo("Max");
-        assertThat(savedCustomer.getLastname()).isEqualTo("Mustermann");
-        assertThat(savedCustomer.getDateOfBirth()).isEqualTo(LocalDate.of(1990, 5, 15));
-        assertThat(savedCustomer.getEmail()).isEqualTo("max.mustermann@example.com");
-        assertThat(savedCustomer.getCreatedAt()).isNotNull();
-        assertThat(savedCustomer.getUpdatedAt()).isNotNull();
+        assertThat(savedCustomer)
+                .isNotNull()
+                .satisfies(customer -> {
+                    assertThat(customer.getId()).isNotNull();
+                    assertThat(customer.getFirstname()).isEqualTo("Max");
+                    assertThat(customer.getLastname()).isEqualTo("Mustermann");
+                    assertThat(customer.getDateOfBirth()).isEqualTo(LocalDate.of(1990, 5, 15));
+                    assertThat(customer.getEmail()).isEqualTo("max.mustermann@example.com");
+                    assertThat(customer.getCreatedAt()).isNotNull();
+                    assertThat(customer.getUpdatedAt()).isNotNull();
+                });
     }
 
     @Test
@@ -83,9 +88,12 @@ class CustomerRepositoryTest {
         Optional<Customer> foundCustomer = customerRepository.findById(savedCustomer.getId());
 
         // Then
-        assertThat(foundCustomer).isPresent();
-        assertThat(foundCustomer.get().getId()).isEqualTo(savedCustomer.getId());
-        assertThat(foundCustomer.get().getEmail()).isEqualTo("max.mustermann@example.com");
+        assertThat(foundCustomer)
+                .isPresent()
+                .hasValueSatisfying(customer -> {
+                    assertThat(customer.getId()).isEqualTo(savedCustomer.getId());
+                    assertThat(customer.getEmail()).isEqualTo("max.mustermann@example.com");
+                });
     }
 
     @Test
@@ -98,9 +106,12 @@ class CustomerRepositoryTest {
         Optional<Customer> foundCustomer = customerRepository.findByEmail("max.mustermann@example.com");
 
         // Then
-        assertThat(foundCustomer).isPresent();
-        assertThat(foundCustomer.get().getFirstname()).isEqualTo("Max");
-        assertThat(foundCustomer.get().getLastname()).isEqualTo("Mustermann");
+        assertThat(foundCustomer)
+                .isPresent()
+                .hasValueSatisfying(customer -> {
+                    assertThat(customer.getFirstname()).isEqualTo("Max");
+                    assertThat(customer.getLastname()).isEqualTo("Mustermann");
+                });
     }
 
     @Test
@@ -144,7 +155,7 @@ class CustomerRepositoryTest {
         LocalDateTime createdAt = savedCustomer.getCreatedAt();
 
         // Wait a bit to ensure updatedAt will be different
-        Thread.sleep(100);
+        MILLISECONDS.sleep(100);
 
         // When
         savedCustomer.setFirstname("Maximilian");
@@ -152,10 +163,13 @@ class CustomerRepositoryTest {
         Customer updatedCustomer = customerRepository.saveAndFlush(savedCustomer);
 
         // Then
-        assertThat(updatedCustomer.getId()).isEqualTo(customerId);
-        assertThat(updatedCustomer.getFirstname()).isEqualTo("Maximilian");
-        assertThat(updatedCustomer.getEmail()).isEqualTo("maximilian.mustermann@example.com");
-        assertThat(updatedCustomer.getUpdatedAt()).isAfter(createdAt);
+        assertThat(updatedCustomer)
+                .satisfies(customer -> {
+                    assertThat(customer.getId()).isEqualTo(customerId);
+                    assertThat(customer.getFirstname()).isEqualTo("Maximilian");
+                    assertThat(customer.getEmail()).isEqualTo("maximilian.mustermann@example.com");
+                    assertThat(customer.getUpdatedAt()).isAfter(createdAt);
+                });
     }
 
     @Test
@@ -220,13 +234,12 @@ class CustomerRepositoryTest {
         );
 
         // When & Then
-        try {
+        assertThatThrownBy(() -> {
             customerRepository.save(duplicateEmailCustomer);
             customerRepository.flush(); // Force flush to trigger constraint
-            assertThat(false).as("Expected exception for duplicate email").isTrue();
-        } catch (Exception e) {
-            assertThat(e).hasMessageContaining("unique");
-        }
+        })
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("unique");
     }
 
     @Test
@@ -236,8 +249,12 @@ class CustomerRepositoryTest {
         Customer savedCustomer = customerRepository.save(testCustomer);
 
         // Then
-        assertThat(savedCustomer.getCreatedAt()).isNotNull();
-        assertThat(savedCustomer.getUpdatedAt()).isNotNull();
-        assertThat(savedCustomer.getCreatedAt()).isEqualTo(savedCustomer.getUpdatedAt());
+        assertThat(savedCustomer)
+                .satisfies(customer -> {
+                    assertThat(customer.getCreatedAt())
+                            .isNotNull()
+                            .isEqualTo(customer.getUpdatedAt());
+                    assertThat(customer.getUpdatedAt()).isNotNull();
+                });
     }
 }
