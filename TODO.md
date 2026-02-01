@@ -4,7 +4,12 @@
 - new features should be implemented in a new package in order not to interfere with the existing codebase
 - new features should be covered with tests
 - code should follow best practices and idiomatic coding standards
-
+- dont use these imports:
+  - import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+  - import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+- use these imports instead:
+  - import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+  - import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 ## Spring Data JPA
 
 * ✅ basic crud-repository 

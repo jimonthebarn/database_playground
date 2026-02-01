@@ -1,5 +1,7 @@
 package de.jotb.databaseplayground.jpa.pagination_sorting;
 
+import org.antlr.v4.runtime.misc.NotNull;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -29,6 +31,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      *
      * Usage: bookRepository.findAll(PageRequest.of(0, 10))
      */
+    @NullMarked
     Page<Book> findAll(Pageable pageable);
 
     /**
@@ -72,6 +75,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      *
      * Usage: bookRepository.findAll(Sort.by("title").ascending())
      */
+    @NullMarked
     List<Book> findAll(Sort sort);
 
     /**
