@@ -10,5 +10,6 @@
     <include file="db/changelog/changes/003-create-book-table.xml"/>
     <include file="db/changelog/changes/004-create-employee-table.xml"/>
     <include file="db/changelog/changes/005-create-account-transaction-tables.xml"/>
+    <include file="db/changelog/changes/006-create-inventory-product-table.xml"/>
 
 </databaseChangeLog>

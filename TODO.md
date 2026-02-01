@@ -18,7 +18,7 @@
 * ✅ pagination and sorting
 * ✅ projections
 * ✅ database transactions
-* optimistic locking
+* ✅ optimistic locking
 * pessimistic locking
 * custom repository implementation
 * event listeners
