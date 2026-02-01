@@ -17,7 +17,7 @@
 * ✅ custom query (magic methods, jpql, native query)
 * ✅ pagination and sorting
 * ✅ projections
-* transaction management
+* ✅ database transactions
 * optimistic locking
 * pessimistic locking
 * custom repository implementation
@@ -35,6 +35,7 @@
 * integration with spring boot
 * performance tuning
 * handling large objects (LOBs)
+* recheck everything in database transactions (as some stuff looks pretty fishy there)
 
 ## JOOQ
 * basic setup and configuration
