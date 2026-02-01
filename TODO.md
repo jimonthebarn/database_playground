@@ -17,25 +17,24 @@
 * ✅ custom query (magic methods, jpql, native query)
 * ✅ pagination and sorting
 * ✅ projections
+* transaction management
+* optimistic locking
+* pessimistic locking
+* custom repository implementation
+* event listeners
+* working with enums
+* handling relationships (one-to-one, one-to-many, many-to-many
 * auditing
 * specifications
 * querydsl integration
-* optimistic locking
-* pessimistic locking
 * entity graph
 * batch processing
 * caching
-* transaction management
 * multi-tenancy
 * soft delete
-* custom repository implementation
-* event listeners
 * integration with spring boot
-* testing with in-memory database
 * performance tuning
 * handling large objects (LOBs)
-* working with enums
-* handling relationships (one-to-one, one-to-many, many-to-many
 
 ## JOOQ
 * basic setup and configuration
