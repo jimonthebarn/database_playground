@@ -19,7 +19,7 @@
 * ✅ projections
 * ✅ database transactions
 * ✅ optimistic locking
-* pessimistic locking
+* ✅ pessimistic locking
 * custom repository implementation
 * event listeners
 * working with enums
