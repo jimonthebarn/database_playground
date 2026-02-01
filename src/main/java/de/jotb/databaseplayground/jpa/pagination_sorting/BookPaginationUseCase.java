@@ -284,7 +284,7 @@ public class BookPaginationUseCase {
         }
 
         public void setSize(int size) {
-            this.size = Math.min(Math.max(1, size), 100); // Limit between 1 and 100
+            this.size = Math.clamp(size, 1, 100); // Limit between 1 and 100
         }
 
         public String getSortBy() {

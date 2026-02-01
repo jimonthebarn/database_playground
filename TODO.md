@@ -10,15 +10,15 @@
 - use these imports instead:
   - import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
   - import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+
 ## Spring Data JPA
 
 * ✅ basic crud-repository 
 * ✅ custom query (magic methods, jpql, native query)
 * ✅ pagination and sorting
+* ✅ projections
 * auditing
 * specifications
-* projections
-* native query
 * querydsl integration
 * optimistic locking
 * pessimistic locking
