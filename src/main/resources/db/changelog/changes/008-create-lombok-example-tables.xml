@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="008-create-lombok-example-tables" author="system">
+        <!-- Bad Lombok Parent Table -->
+        <createTable tableName="bad_lombok_parent">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+
+        <!-- Bad Lombok Child Table -->
+        <createTable tableName="bad_lombok_child">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="parent_id" type="BIGINT">
+                <constraints foreignKeyName="fk_bad_child_parent" references="bad_lombok_parent(id)"/>
+            </column>
+        </createTable>
+
+        <!-- Good Lombok Parent Table -->
+        <createTable tableName="good_lombok_parent">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+
+        <!-- Good Lombok Child Table -->
+        <createTable tableName="good_lombok_child">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="parent_id" type="BIGINT">
+                <constraints foreignKeyName="fk_good_child_parent" references="good_lombok_parent(id)"/>
+            </column>
+        </createTable>
+
+        <!-- Indexes -->
+        <createIndex tableName="bad_lombok_child" indexName="idx_bad_child_parent">
+            <column name="parent_id"/>
+        </createIndex>
+
+        <createIndex tableName="good_lombok_child" indexName="idx_good_child_parent">
+            <column name="parent_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
+

@@ -1,16 +1,12 @@
 package de.jotb.databaseplayground.jpa.projections;
 
+import de.jotb.databaseplayground.jpa.DatabaseContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -20,26 +16,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
-@Testcontainers
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @DisplayName("EmployeeRepository Projections Tests")
-class EmployeeRepositoryTest {
-
-    @SuppressWarnings("resource")
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("testdb")
-            .withUsername("testuser")
-            .withPassword("testpass");
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-        registry.add("spring.liquibase.enabled", () -> "true");
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "none");
-    }
+class EmployeeRepositoryTest implements DatabaseContainer {
 
     @Autowired
     private EmployeeRepository employeeRepository;
@@ -77,15 +55,15 @@ class EmployeeRepositoryTest {
         List<EmployeeNameProjection> projections = employeeRepository.findAllProjectedBy();
 
         // Then
-        assertThat(projections).hasSize(5);
-        assertThat(projections).allSatisfy(projection -> {
-            assertThat(projection.getFirstName()).isNotNull();
-            assertThat(projection.getLastName()).isNotNull();
-            assertThat(projection.getEmail()).isNotNull();
-        });
+        assertThat(projections).hasSize(5)
+                .allSatisfy(projection -> {
+                    assertThat(projection.getFirstName()).isNotNull();
+                    assertThat(projection.getLastName()).isNotNull();
+                    assertThat(projection.getEmail()).isNotNull();
+                });
 
         // Verify we can access the data
-        EmployeeNameProjection first = projections.get(0);
+        EmployeeNameProjection first = projections.getFirst();
         assertThat(first.getFirstName()).isNotEmpty();
         assertThat(first.getEmail()).contains("@");
     }
@@ -97,8 +75,7 @@ class EmployeeRepositoryTest {
         List<EmployeeNameProjection> engineering = employeeRepository.findByDepartment("Engineering");
 
         // Then
-        assertThat(engineering).hasSize(3);
-        assertThat(engineering)
+        assertThat(engineering).hasSize(3)
                 .allSatisfy(proj -> assertThat(proj.getEmail()).isNotNull());
     }
 
@@ -125,13 +102,13 @@ class EmployeeRepositoryTest {
                 employeeRepository.findAllFullNameProjectedBy();
 
         // Then
-        assertThat(projections).hasSize(5);
-        assertThat(projections).anySatisfy(projection -> {
-            assertThat(projection.getFullName()).contains(" ");
-            assertThat(projection.getFullName()).isEqualTo(
-                    projection.getFullName().split(" ")[0] + " " + projection.getFullName().split(" ")[1]
-            );
-        });
+        assertThat(projections).hasSize(5)
+                .anySatisfy(projection -> {
+                    assertThat(projection.getFullName()).contains(" ");
+                    assertThat(projection.getFullName()).isEqualTo(
+                            projection.getFullName().split(" ")[0] + " " + projection.getFullName().split(" ")[1]
+                    );
+                });
     }
 
     @Test
@@ -142,11 +119,11 @@ class EmployeeRepositoryTest {
                 employeeRepository.findFullNameProjectionByDepartment("Engineering");
 
         // Then
-        assertThat(engineering).hasSize(3);
-        assertThat(engineering).allSatisfy(projection -> {
-            assertThat(projection.getFullName()).contains(" ");
-            assertThat(projection.getDepartment()).isEqualTo("Engineering");
-        });
+        assertThat(engineering).hasSize(3)
+                .allSatisfy(projection -> {
+                    assertThat(projection.getFullName()).contains(" ");
+                    assertThat(projection.getDepartment()).isEqualTo("Engineering");
+                });
     }
 
     // ===== Class-based Projections (DTOs) Tests =====
@@ -158,13 +135,13 @@ class EmployeeRepositoryTest {
         List<EmployeeSummaryDto> summaries = employeeRepository.findAllSummaries();
 
         // Then
-        assertThat(summaries).hasSize(5);
-        assertThat(summaries).allSatisfy(dto -> {
-            assertThat(dto.getFirstName()).isNotNull();
-            assertThat(dto.getLastName()).isNotNull();
-            assertThat(dto.getDepartment()).isNotNull();
-            assertThat(dto.getSalary()).isPositive();
-        });
+        assertThat(summaries).hasSize(5)
+                .allSatisfy(dto -> {
+                    assertThat(dto.getFirstName()).isNotNull();
+                    assertThat(dto.getLastName()).isNotNull();
+                    assertThat(dto.getDepartment()).isNotNull();
+                    assertThat(dto.getSalary()).isPositive();
+                });
     }
 
     @Test
@@ -175,8 +152,8 @@ class EmployeeRepositoryTest {
 
         // Then
         assertThat(sales).hasSize(1);
-        assertThat(sales.get(0).getDepartment()).isEqualTo("Sales");
-        assertThat(sales.get(0).getFirstName()).isEqualTo("Bob");
+        assertThat(sales.getFirst().getDepartment()).isEqualTo("Sales");
+        assertThat(sales.getFirst().getFirstName()).isEqualTo("Bob");
     }
 
     @Test
@@ -187,10 +164,10 @@ class EmployeeRepositoryTest {
                 employeeRepository.findHighEarnersAbove(new BigDecimal("70000"));
 
         // Then
-        assertThat(highEarners).hasSize(3);
-        assertThat(highEarners).allSatisfy(dto ->
-                assertThat(dto.getSalary()).isGreaterThan(new BigDecimal("70000"))
-        );
+        assertThat(highEarners).hasSize(3)
+                .allSatisfy(dto ->
+                        assertThat(dto.getSalary()).isGreaterThan(new BigDecimal("70000"))
+                );
         // Should be ordered by salary descending
         assertThat(highEarners.get(0).getSalary())
                 .isGreaterThanOrEqualTo(highEarners.get(1).getSalary());
@@ -205,13 +182,13 @@ class EmployeeRepositoryTest {
         List<EmployeeContactInfo> contacts = employeeRepository.findAllContactInfo();
 
         // Then
-        assertThat(contacts).hasSize(5);
-        assertThat(contacts).allSatisfy(contact -> {
-            assertThat(contact.firstName()).isNotNull();
-            assertThat(contact.lastName()).isNotNull();
-            assertThat(contact.email()).isNotNull();
-            assertThat(contact.phoneNumber()).isNotNull();
-        });
+        assertThat(contacts).hasSize(5)
+                .allSatisfy(contact -> {
+                    assertThat(contact.firstName()).isNotNull();
+                    assertThat(contact.lastName()).isNotNull();
+                    assertThat(contact.email()).isNotNull();
+                    assertThat(contact.phoneNumber()).isNotNull();
+                });
     }
 
     @Test
@@ -222,11 +199,11 @@ class EmployeeRepositoryTest {
                 employeeRepository.findContactInfoByCity("New York");
 
         // Then
-        assertThat(nyContacts).hasSize(2);
-        assertThat(nyContacts).allSatisfy(contact -> {
-            assertThat(contact.email()).contains("@company.com");
-            assertThat(contact.phoneNumber()).startsWith("+1");
-        });
+        assertThat(nyContacts).hasSize(2)
+                .allSatisfy(contact -> {
+                    assertThat(contact.email()).contains("@company.com");
+                    assertThat(contact.phoneNumber()).startsWith("+1");
+                });
     }
 
     // ===== Dynamic Projections Tests =====
@@ -273,12 +250,12 @@ class EmployeeRepositoryTest {
                 employeeRepository.findByDepartment("Engineering", EmployeeDepartmentView.class);
 
         // Then
-        assertThat(deptViews).hasSize(3);
-        assertThat(deptViews).allSatisfy(view -> {
-            assertThat(view.getDepartment()).isEqualTo("Engineering");
-            assertThat(view.getPosition()).isNotNull();
-            assertThat(view.getSalary()).isPositive();
-        });
+        assertThat(deptViews).hasSize(3)
+                .allSatisfy(view -> {
+                    assertThat(view.getDepartment()).isEqualTo("Engineering");
+                    assertThat(view.getPosition()).isNotNull();
+                    assertThat(view.getSalary()).isPositive();
+                });
     }
 
     @Test
@@ -303,12 +280,12 @@ class EmployeeRepositoryTest {
                 employeeRepository.findByDepartmentNative("Engineering");
 
         // Then
-        assertThat(engineering).hasSize(3);
-        assertThat(engineering).allSatisfy(projection -> {
-            assertThat(projection.getFirstName()).isNotNull();
-            assertThat(projection.getLastName()).isNotNull();
-            assertThat(projection.getEmail()).contains("@");
-        });
+        assertThat(engineering).hasSize(3)
+                .allSatisfy(projection -> {
+                    assertThat(projection.getFirstName()).isNotNull();
+                    assertThat(projection.getLastName()).isNotNull();
+                    assertThat(projection.getEmail()).contains("@");
+                });
     }
 
     // ===== Aggregation Projections Tests =====
@@ -321,12 +298,12 @@ class EmployeeRepositoryTest {
                 employeeRepository.getDepartmentStatistics();
 
         // Then
-        assertThat(stats).hasSize(3); // Engineering, Sales, HR
-        assertThat(stats).allSatisfy(stat -> {
-            assertThat(stat.getDepartment()).isNotNull();
-            assertThat(stat.getAverageSalary()).isPositive();
-            assertThat(stat.getEmployeeCount()).isPositive();
-        });
+        assertThat(stats).hasSize(3)
+                .allSatisfy(stat -> {
+                    assertThat(stat.getDepartment()).isNotNull();
+                    assertThat(stat.getAverageSalary()).isPositive();
+                    assertThat(stat.getEmployeeCount()).isPositive();
+                });
 
         // Find Engineering statistics
         Optional<EmployeeRepository.DepartmentStatistics> engStats = stats.stream()
@@ -348,8 +325,8 @@ class EmployeeRepositoryTest {
         List<String> emails = employeeRepository.findEmailsByDepartment("Engineering");
 
         // Then
-        assertThat(emails).hasSize(3);
-        assertThat(emails).allMatch(email -> email.contains("@company.com"));
+        assertThat(emails).hasSize(3)
+                .allMatch(email -> email.contains("@company.com"));
     }
 
     @Test
@@ -359,8 +336,8 @@ class EmployeeRepositoryTest {
         List<String> departments = employeeRepository.findAllDepartments();
 
         // Then
-        assertThat(departments).hasSize(3);
-        assertThat(departments).containsExactlyInAnyOrder("Engineering", "Sales", "HR");
+        assertThat(departments).hasSize(3)
+                .containsExactlyInAnyOrder("Engineering", "Sales", "HR");
     }
 
     @Test
@@ -370,13 +347,13 @@ class EmployeeRepositoryTest {
         List<Object[]> summary = employeeRepository.getDepartmentSummary();
 
         // Then
-        assertThat(summary).hasSize(3);
-        assertThat(summary).allSatisfy(row -> {
-            assertThat(row).hasSize(3);
-            assertThat(row[0]).isInstanceOf(String.class); // department
-            assertThat(row[1]).isInstanceOf(Long.class); // count
-            assertThat(row[2]).isInstanceOf(BigDecimal.class); // average salary
-        });
+        assertThat(summary).hasSize(3)
+                .allSatisfy(row -> {
+                    assertThat(row).hasSize(3);
+                    assertThat(row[0]).isInstanceOf(String.class); // department
+                    assertThat(row[1]).isInstanceOf(Long.class); // count
+                    assertThat(row[2]).isInstanceOf(Double.class); // average salary (AVG returns Double)
+                });
     }
 
     // ===== Derived Query Method with Projection Tests =====
@@ -388,12 +365,12 @@ class EmployeeRepositoryTest {
         List<EmployeeDepartmentView> sfEmployees = employeeRepository.findByCity("San Francisco");
 
         // Then
-        assertThat(sfEmployees).hasSize(2);
-        assertThat(sfEmployees).allSatisfy(view -> {
-            assertThat(view.getDepartment()).isNotNull();
-            assertThat(view.getPosition()).isNotNull();
-            assertThat(view.getSalary()).isPositive();
-        });
+        assertThat(sfEmployees).hasSize(2)
+                .allSatisfy(view -> {
+                    assertThat(view.getDepartment()).isNotNull();
+                    assertThat(view.getPosition()).isNotNull();
+                    assertThat(view.getSalary()).isPositive();
+                });
     }
 
     @Test
@@ -405,8 +382,8 @@ class EmployeeRepositoryTest {
 
         // Then
         assertThat(hrContacts).hasSize(1);
-        assertThat(hrContacts.get(0).firstName()).isEqualTo("Alice");
-        assertThat(hrContacts.get(0).email()).isEqualTo("alice.williams@company.com");
+        assertThat(hrContacts.getFirst().firstName()).isEqualTo("Alice");
+        assertThat(hrContacts.getFirst().email()).isEqualTo("alice.williams@company.com");
     }
 
     // ===== Performance Comparison Test =====
@@ -427,7 +404,7 @@ class EmployeeRepositoryTest {
 
         // Then - We get all data
         assertThat(fullEntities).hasSize(5);
-        assertThat(fullEntities.get(0).getAddress()).isNotNull();
+        assertThat(fullEntities.getFirst().getAddress()).isNotNull();
 
         // Note: In a real application, projections would show measurable performance
         // improvement especially with:

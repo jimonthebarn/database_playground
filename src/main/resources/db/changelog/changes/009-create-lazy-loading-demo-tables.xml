@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="009-create-lazy-loading-demo-tables" author="system">
+        <!-- Lazy Loading Demo Parent Table -->
+        <createTable tableName="lazy_demo_parent">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+
+        <!-- Lazy Loading Demo Child Table -->
+        <createTable tableName="lazy_demo_child">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="parent_id" type="BIGINT">
+                <constraints foreignKeyName="fk_lazy_demo_child_parent" references="lazy_demo_parent(id)"/>
+            </column>
+        </createTable>
+
+        <!-- Index -->
+        <createIndex tableName="lazy_demo_child" indexName="idx_lazy_demo_child_parent">
+            <column name="parent_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
+
